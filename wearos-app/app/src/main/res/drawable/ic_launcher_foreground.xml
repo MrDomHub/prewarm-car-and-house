@@ -1,0 +1,36 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Rising heat waves across the top -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FF8A3D"
+        android:strokeWidth="3.2"
+        android:strokeLineCap="round"
+        android:pathData="M38,38 C35,34 41,30 38,25" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFB74D"
+        android:strokeWidth="3.4"
+        android:strokeLineCap="round"
+        android:pathData="M54,36 C51,31 57,27 54,22" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FF8A3D"
+        android:strokeWidth="3.2"
+        android:strokeLineCap="round"
+        android:pathData="M70,38 C67,34 73,30 70,25" />
+
+    <!-- House (right side, inside safe zone) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M67,43 L52,55 L55.5,55 L55.5,73 L64,73 L64,63 L70,63 L70,73 L78.5,73 L78.5,55 L82,55 Z" />
+
+    <!-- Car (left/front, inside safe zone) -->
+    <path
+        android:fillColor="#FFF3E0"
+        android:pathData="M48.5,58 C48,56.6 46.7,55.8 45.2,55.8 L32.8,55.8 C31.3,55.8 30,56.6 29.5,58 L26,66.5 L26,75.5 C26,76.3 26.7,77 27.5,77 L29.5,77 C30.3,77 31,76.3 31,75.5 L31,73.5 L47,73.5 L47,75.5 C47,76.3 47.7,77 48.5,77 L50.5,77 C51.3,77 52,76.3 52,75.5 L52,66.5 Z M32.5,58.5 L45.5,58.5 L47.6,64.2 L30.4,64.2 Z M31,70.2 C29.8,70.2 28.8,69.2 28.8,68 C28.8,66.8 29.8,65.8 31,65.8 C32.2,65.8 33.2,66.8 33.2,68 C33.2,69.2 32.2,70.2 31,70.2 Z M47,70.2 C45.8,70.2 44.8,69.2 44.8,68 C44.8,66.8 45.8,65.8 47,65.8 C48.2,65.8 49.2,66.8 49.2,68 C49.2,69.2 48.2,70.2 47,70.2 Z" />
+</vector>
