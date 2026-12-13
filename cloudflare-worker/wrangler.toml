@@ -1,0 +1,21 @@
+name = "prewarm-car-and-house"
+main = "src/index.ts"
+compatibility_date = "2025-01-01"
+
+[observability]
+enabled = true
+
+# Configure these secrets using `wrangler secret put <NAME>`:
+#
+#   wrangler secret put CLIENT_API_TOKEN        # Shared Bearer token required from the Galaxy Watch app
+#   wrangler secret put HA_BASE_URL             # e.g. https://ha.example.com (no trailing slash)
+#   wrangler secret put HA_WEBHOOK_HOUSE        # Secret webhook ID for the house automation
+#   wrangler secret put HA_WEBHOOK_CAR          # Secret webhook ID for the car automation
+#   wrangler secret put HA_WEBHOOK_BOTH         # Secret webhook ID for the combined automation
+#
+# Optional (if Home Assistant is protected by Cloudflare Access):
+#   wrangler secret put CF_ACCESS_CLIENT_ID
+#   wrangler secret put CF_ACCESS_CLIENT_SECRET
+#
+# Optional (for extra HMAC-SHA256 replay-protected signing from the watch app):
+#   wrangler secret put CLIENT_HMAC_SECRET

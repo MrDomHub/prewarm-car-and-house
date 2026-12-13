@@ -1,0 +1,94 @@
+# Home Assistant Automations for Prewarm Car and House
+#
+# Merge the entries below into your Home Assistant `automations.yaml`
+# (or paste each automation individually in the UI via YAML mode).
+#
+# Before deploying, replace the placeholder entity IDs below with your real ones:
+#   - Boiler thermostat:     climate.boiler_thermostat
+#   - Car climate control:   climate.car_climate
+#   - Heated driver's seat:  switch.car_heated_seat_driver  (or climate/number/select depending on your integration)
+#   - Heated steering wheel: switch.car_heated_steering_wheel
+#   - Outside/car temp:      sensor.car_outside_temperature
+#
+# Webhook IDs MUST match the secrets configured in the Cloudflare Worker:
+#   - HA_WEBHOOK_HOUSE  -> prewarm_house_webhook_id
+#   - HA_WEBHOOK_CAR    -> prewarm_car_webhook_id
+#   - HA_WEBHOOK_BOTH   -> prewarm_both_webhook_id
+#
+# Tip: Generate strong random webhook IDs (e.g. `openssl rand -hex 24`) instead
+# of using the readable example IDs below, and set them in both Home Assistant
+# and as Cloudflare Worker secrets.
+#
+# Note on security:
+#   `local_only: false` is required only if the Cloudflare Worker reaches Home
+#   Assistant over the public internet (e.g. Nabu Casa or a Cloudflare Tunnel).
+#   If you use a Cloudflare Tunnel pointing directly to your LAN instance, you
+#   can keep `local_only: true` for extra defense-in-depth.
+
+- id: prewarm_house_webhook
+  alias: "Prewarm: House (19.5°C)"
+  description: "Sets the boiler thermostat to 19.5°C to warm the house up."
+  triggers:
+    - trigger: webhook
+      webhook_id: "REPLACE_WITH_HOUSE_WEBHOOK_ID"
+      allowed_methods:
+        - POST
+      local_only: false
+  conditions: []
+  actions:
+    - action: climate.set_temperature
+      target:
+        entity_id: climate.boiler_thermostat
+      data:
+        temperature: 19.5
+        hvac_mode: heat
+  mode: single
+
+- id: prewarm_car_webhook
+  alias: "Prewarm: Car (Climate + Seat/Wheel if Cold)"
+  description: >
+    Activates car climate control. If the outside temperature is below the cold
+    threshold (default 10°C), also enables the heated driver's seat and heated
+    steering wheel.
+  triggers:
+    - trigger: webhook
+      webhook_id: "REPLACE_WITH_CAR_WEBHOOK_ID"
+      allowed_methods:
+        - POST
+      local_only: false
+  conditions: []
+  actions:
+    - action: climate.turn_on
+      target:
+        entity_id: climate.car_climate
+    - if:
+        - condition: numeric_state
+          entity_id: sensor.car_outside_temperature
+          below: 10
+      then:
+        - action: switch.turn_on
+          target:
+            entity_id:
+              - switch.car_heated_seat_driver
+              - switch.car_heated_steering_wheel
+  mode: single
+
+- id: prewarm_both_webhook
+  alias: "Prewarm: Car and House"
+  description: "Warms the house to 19.5°C and prewarms the car (with seat/wheel if cold)."
+  triggers:
+    - trigger: webhook
+      webhook_id: "REPLACE_WITH_BOTH_WEBHOOK_ID"
+      allowed_methods:
+        - POST
+      local_only: false
+  conditions: []
+  actions:
+    - action: automation.trigger
+      target:
+        entity_id:
+          - automation.prewarm_house_19_5_c
+          - automation.prewarm_car_climate_seat_wheel_if_cold
+      data:
+        skip_condition: false
+  mode: single

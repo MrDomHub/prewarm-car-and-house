@@ -1,0 +1,10 @@
+CLIENT_API_TOKEN=replace-with-long-random-token
+HA_BASE_URL=https://your-home-assistant.example.com
+HA_WEBHOOK_HOUSE=replace-with-house-webhook-id
+HA_WEBHOOK_CAR=replace-with-car-webhook-id
+HA_WEBHOOK_BOTH=replace-with-both-webhook-id
+# Optional: if your HA instance sits behind Cloudflare Access
+# CF_ACCESS_CLIENT_ID=
+# CF_ACCESS_CLIENT_SECRET=
+# Optional: enable HMAC-SHA256 request signing (X-Prewarm-Timestamp + X-Prewarm-Signature)
+# CLIENT_HMAC_SECRET=

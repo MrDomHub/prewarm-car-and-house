@@ -1,0 +1,23 @@
+# Secrets & local config
+.dev.vars
+.env
+.env.*
+wearos-app/local.properties
+*.jks
+*.keystore
+
+# Node / Cloudflare Worker
+node_modules/
+cloudflare-worker/dist/
+cloudflare-worker/.wrangler/
+
+# Android / Gradle
+wearos-app/.gradle/
+wearos-app/build/
+wearos-app/app/build/
+wearos-app/.idea/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
