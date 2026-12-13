@@ -1,33 +1,35 @@
 # Home Assistant Automations for Prewarm Car and House
 #
+# Target instance: https://homeassistant.leelodharry.com
+#
 # Merge the entries below into your Home Assistant `automations.yaml`
 # (or paste each automation individually in the UI via YAML mode).
 #
-# Before deploying, replace the placeholder entity IDs below with your real ones:
-#   - Boiler thermostat:     climate.boiler_thermostat
-#   - Car climate control:   climate.car_climate
-#   - Heated driver's seat:  switch.car_heated_seat_driver  (or climate/number/select depending on your integration)
-#   - Heated steering wheel: switch.car_heated_steering_wheel
-#   - Outside/car temp:      sensor.car_outside_temperature
+# Entity IDs (verify exact suffixes in Home Assistant -> Developer Tools -> States):
+#   - Boiler thermostat (Nest):          climate.nest_thermostat
+#   - Car climate (Nicola Tesla):        climate.nicola_tesla_climate
+#   - Car internal temp (Nicola Tesla):  sensor.nicola_tesla_inside_temperature
+#   - Heated driver's seat:              switch.nicola_tesla_heated_seat_driver
+#   - Heated steering wheel:             switch.nicola_tesla_heated_steering_wheel
+#
+# Cold threshold: below 17°C (measured by the car's INTERNAL temperature sensor).
+#
+# Acknowledgement:
+#   Each automation waits up to 45s for the target entity states to confirm the
+#   command was applied, then writes a logbook entry and persistent notification
+#   indicating whether the heating controls were confirmed or timed out.
+#   Additionally, when HA_LONG_LIVED_TOKEN is configured in the Cloudflare Worker,
+#   the Worker polls /api/states directly and reports confirmed/unconfirmed status
+#   back to the Samsung Galaxy Watch.
 #
 # Webhook IDs MUST match the secrets configured in the Cloudflare Worker:
-#   - HA_WEBHOOK_HOUSE  -> prewarm_house_webhook_id
-#   - HA_WEBHOOK_CAR    -> prewarm_car_webhook_id
-#   - HA_WEBHOOK_BOTH   -> prewarm_both_webhook_id
-#
-# Tip: Generate strong random webhook IDs (e.g. `openssl rand -hex 24`) instead
-# of using the readable example IDs below, and set them in both Home Assistant
-# and as Cloudflare Worker secrets.
-#
-# Note on security:
-#   `local_only: false` is required only if the Cloudflare Worker reaches Home
-#   Assistant over the public internet (e.g. Nabu Casa or a Cloudflare Tunnel).
-#   If you use a Cloudflare Tunnel pointing directly to your LAN instance, you
-#   can keep `local_only: true` for extra defense-in-depth.
+#   - HA_WEBHOOK_HOUSE
+#   - HA_WEBHOOK_CAR
+#   - HA_WEBHOOK_BOTH
 
 - id: prewarm_house_webhook
-  alias: "Prewarm: House (19.5°C)"
-  description: "Sets the boiler thermostat to 19.5°C to warm the house up."
+  alias: "Prewarm: House (Nest 19.5°C)"
+  description: "Sets the Nest boiler thermostat to 19.5°C and waits for confirmation."
   triggers:
     - trigger: webhook
       webhook_id: "REPLACE_WITH_HOUSE_WEBHOOK_ID"
@@ -38,18 +40,46 @@
   actions:
     - action: climate.set_temperature
       target:
-        entity_id: climate.boiler_thermostat
+        entity_id: climate.nest_thermostat
       data:
         temperature: 19.5
         hvac_mode: heat
+    - wait_template: >-
+        {{ (state_attr('climate.nest_thermostat', 'temperature') | float(0) - 19.5) | abs < 0.25
+           and not is_state('climate.nest_thermostat', 'off') }}
+      timeout: "00:00:45"
+      continue_on_timeout: true
+    - if:
+        - condition: template
+          value_template: "{{ wait.completed }}"
+      then:
+        - action: logbook.log
+          data:
+            name: "Prewarm House"
+            message: "CONFIRMED: Nest thermostat acknowledged 19.5°C (heat)."
+        - action: persistent_notification.create
+          data:
+            title: "Prewarm House Confirmed"
+            message: "Nest thermostat acknowledged 19.5°C."
+            notification_id: prewarm_house_status
+      else:
+        - action: logbook.log
+          data:
+            name: "Prewarm House"
+            message: "UNCONFIRMED: Command sent to Nest thermostat, but 19.5°C was not acknowledged within 45s."
+        - action: persistent_notification.create
+          data:
+            title: "Prewarm House Unconfirmed"
+            message: "Command sent to Nest thermostat, awaiting acknowledgement (timed out after 45s)."
+            notification_id: prewarm_house_status
   mode: single
 
 - id: prewarm_car_webhook
-  alias: "Prewarm: Car (Climate + Seat/Wheel if Cold)"
+  alias: "Prewarm: Car (Nicola Tesla)"
   description: >
-    Activates car climate control. If the outside temperature is below the cold
-    threshold (default 10°C), also enables the heated driver's seat and heated
-    steering wheel.
+    Activates climate control in Nicola Tesla. If the car's internal temperature
+    is below 17°C, also enables the heated driver's seat and heated steering wheel.
+    Waits for state acknowledgement and logs the result.
   triggers:
     - trigger: webhook
       webhook_id: "REPLACE_WITH_CAR_WEBHOOK_ID"
@@ -58,24 +88,61 @@
       local_only: false
   conditions: []
   actions:
+    - variables:
+        is_cold: "{{ states('sensor.nicola_tesla_inside_temperature') | float(99) < 17 }}"
     - action: climate.turn_on
       target:
-        entity_id: climate.car_climate
+        entity_id: climate.nicola_tesla_climate
     - if:
-        - condition: numeric_state
-          entity_id: sensor.car_outside_temperature
-          below: 10
+        - condition: template
+          value_template: "{{ is_cold }}"
       then:
         - action: switch.turn_on
           target:
             entity_id:
-              - switch.car_heated_seat_driver
-              - switch.car_heated_steering_wheel
+              - switch.nicola_tesla_heated_seat_driver
+              - switch.nicola_tesla_heated_steering_wheel
+    - wait_template: >-
+        {% set climate_ok = states('climate.nicola_tesla_climate') not in ['off', 'unknown', 'unavailable'] %}
+        {% if is_cold %}
+          {{ climate_ok
+             and states('switch.nicola_tesla_heated_seat_driver') not in ['off', 'unknown', 'unavailable']
+             and states('switch.nicola_tesla_heated_steering_wheel') not in ['off', 'unknown', 'unavailable'] }}
+        {% else %}
+          {{ climate_ok }}
+        {% endif %}
+      timeout: "00:00:45"
+      continue_on_timeout: true
+    - if:
+        - condition: template
+          value_template: "{{ wait.completed }}"
+      then:
+        - action: logbook.log
+          data:
+            name: "Prewarm Car"
+            message: >-
+              CONFIRMED: Nicola Tesla climate ON{% if is_cold %} + driver seat & steering wheel ON (internal temp < 17°C){% else %} (seat/wheel skipped, internal temp >= 17°C){% endif %}.
+        - action: persistent_notification.create
+          data:
+            title: "Prewarm Car Confirmed"
+            message: >-
+              Nicola Tesla climate acknowledged ON{% if is_cold %} with heated driver's seat & steering wheel{% else %} (no seat/wheel heat needed){% endif %}.
+            notification_id: prewarm_car_status
+      else:
+        - action: logbook.log
+          data:
+            name: "Prewarm Car"
+            message: "UNCONFIRMED: Command sent to Nicola Tesla, awaiting acknowledgement (timed out after 45s)."
+        - action: persistent_notification.create
+          data:
+            title: "Prewarm Car Unconfirmed"
+            message: "Command sent to Nicola Tesla, but state change was not acknowledged within 45s."
+            notification_id: prewarm_car_status
   mode: single
 
 - id: prewarm_both_webhook
   alias: "Prewarm: Car and House"
-  description: "Warms the house to 19.5°C and prewarms the car (with seat/wheel if cold)."
+  description: "Prewarms both the Nest boiler (19.5°C) and Nicola Tesla (seat/wheel if internal temp < 17°C)."
   triggers:
     - trigger: webhook
       webhook_id: "REPLACE_WITH_BOTH_WEBHOOK_ID"
@@ -87,8 +154,8 @@
     - action: automation.trigger
       target:
         entity_id:
-          - automation.prewarm_house_19_5_c
-          - automation.prewarm_car_climate_seat_wheel_if_cold
+          - automation.prewarm_house_nest_19_5_c
+          - automation.prewarm_car_nicola_tesla
       data:
         skip_condition: false
   mode: single

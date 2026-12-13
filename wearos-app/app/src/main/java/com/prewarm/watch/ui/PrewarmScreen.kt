@@ -37,6 +37,7 @@ private val WarmAmber = Color(0xFFE65100)
 private val HouseTeal = Color(0xFF00695C)
 private val CarBlue = Color(0xFF1565C0)
 private val SuccessGreen = Color(0xFF66BB6A)
+private val PendingAmber = Color(0xFFFFB74D)
 private val ErrorRed = Color(0xFFEF5350)
 
 @Composable
@@ -176,9 +177,10 @@ fun PrewarmScreen(
 private fun StatusBanner(status: UiStatus, isConfigured: Boolean) {
     val (text, color) = when {
         status is UiStatus.Loading -> "Sending ${status.action.label}..." to Color.LightGray
-        status is UiStatus.Success -> status.message to SuccessGreen
+        status is UiStatus.Confirmed -> status.message to SuccessGreen
+        status is UiStatus.SentUnconfirmed -> status.message to PendingAmber
         status is UiStatus.Error -> status.message to ErrorRed
-        !isConfigured -> "Open Settings to link Worker" to Color(0xFFFFB74D)
+        !isConfigured -> "Open Settings to link Worker" to PendingAmber
         else -> return
     }
 
@@ -187,7 +189,7 @@ private fun StatusBanner(status: UiStatus, isConfigured: Boolean) {
         color = color,
         style = MaterialTheme.typography.caption2,
         textAlign = TextAlign.Center,
-        maxLines = 2,
+        maxLines = 3,
         overflow = TextOverflow.Ellipsis,
         modifier = Modifier
             .fillMaxWidth()

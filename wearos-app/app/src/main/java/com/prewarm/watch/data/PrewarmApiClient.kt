@@ -19,14 +19,15 @@ enum class PrewarmAction(val path: String, val label: String) {
 }
 
 sealed interface PrewarmResult {
-    data class Success(val message: String) : PrewarmResult
+    data class Confirmed(val message: String) : PrewarmResult
+    data class SentUnconfirmed(val message: String) : PrewarmResult
     data class Failure(val error: String) : PrewarmResult
 }
 
 class PrewarmApiClient(
     private val httpClient: OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(10, TimeUnit.SECONDS)
-        .readTimeout(15, TimeUnit.SECONDS)
+        .readTimeout(35, TimeUnit.SECONDS)
         .writeTimeout(10, TimeUnit.SECONDS)
         .build()
 ) {
@@ -62,9 +63,14 @@ class PrewarmApiClient(
                 httpClient.newCall(requestBuilder.build()).execute().use { response ->
                     val rawBody = response.body?.string().orEmpty()
                     if (response.isSuccessful) {
+                        val acknowledged = parseBooleanField(rawBody, "acknowledged") ?: false
                         val message = parseJsonField(rawBody, "message")
-                            ?: "${action.label} started"
-                        PrewarmResult.Success(message)
+                            ?: if (acknowledged) "${action.label} confirmed" else "${action.label} sent"
+                        if (acknowledged) {
+                            PrewarmResult.Confirmed(message)
+                        } else {
+                            PrewarmResult.SentUnconfirmed(message)
+                        }
                     } else {
                         val err = parseJsonField(rawBody, "error")
                             ?: "HTTP ${response.code}"
@@ -79,6 +85,11 @@ class PrewarmApiClient(
     private fun parseJsonField(raw: String, field: String): String? = runCatching {
         val obj = JSONObject(raw)
         obj.optString(field).takeIf { it.isNotBlank() }
+    }.getOrNull()
+
+    private fun parseBooleanField(raw: String, field: String): Boolean? = runCatching {
+        val obj = JSONObject(raw)
+        if (obj.has(field)) obj.getBoolean(field) else null
     }.getOrNull()
 
     private fun hmacSha256Hex(secret: String, data: String): String {

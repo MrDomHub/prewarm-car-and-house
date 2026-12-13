@@ -1,8 +1,18 @@
 CLIENT_API_TOKEN=replace-with-long-random-token
-HA_BASE_URL=https://your-home-assistant.example.com
+HA_BASE_URL=https://homeassistant.leelodharry.com
 HA_WEBHOOK_HOUSE=replace-with-house-webhook-id
 HA_WEBHOOK_CAR=replace-with-car-webhook-id
 HA_WEBHOOK_BOTH=replace-with-both-webhook-id
+# Recommended: HA Long-Lived Access Token so the Worker confirms entity states
+# HA_LONG_LIVED_TOKEN=replace-with-ha-long-lived-token
+# Optional: override entity IDs / thresholds
+# HA_NEST_ENTITY=climate.nest_thermostat
+# HA_CAR_CLIMATE_ENTITY=climate.nicola_tesla_climate
+# HA_CAR_TEMP_ENTITY=sensor.nicola_tesla_inside_temperature
+# HA_CAR_SEAT_ENTITY=switch.nicola_tesla_heated_seat_driver
+# HA_CAR_WHEEL_ENTITY=switch.nicola_tesla_heated_steering_wheel
+# COLD_THRESHOLD_C=17
+# TARGET_HOUSE_TEMP_C=19.5
 # Optional: if your HA instance sits behind Cloudflare Access
 # CF_ACCESS_CLIENT_ID=
 # CF_ACCESS_CLIENT_SECRET=

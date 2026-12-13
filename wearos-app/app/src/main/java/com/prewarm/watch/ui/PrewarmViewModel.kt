@@ -16,7 +16,8 @@ import kotlinx.coroutines.launch
 sealed interface UiStatus {
     data object Idle : UiStatus
     data class Loading(val action: PrewarmAction) : UiStatus
-    data class Success(val message: String) : UiStatus
+    data class Confirmed(val message: String) : UiStatus
+    data class SentUnconfirmed(val message: String) : UiStatus
     data class Error(val message: String) : UiStatus
 }
 
@@ -49,7 +50,8 @@ class PrewarmViewModel(application: Application) : AndroidViewModel(application)
         viewModelScope.launch {
             val result = apiClient.trigger(currentConfig, action)
             val newStatus = when (result) {
-                is PrewarmResult.Success -> UiStatus.Success(result.message)
+                is PrewarmResult.Confirmed -> UiStatus.Confirmed(result.message)
+                is PrewarmResult.SentUnconfirmed -> UiStatus.SentUnconfirmed(result.message)
                 is PrewarmResult.Failure -> UiStatus.Error(result.error)
             }
             _uiState.value = _uiState.value.copy(status = newStatus)

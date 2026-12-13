@@ -8,13 +8,25 @@ enabled = true
 [observability.traces]
 enabled = true
 
+[vars]
+HA_BASE_URL = "https://homeassistant.leelodharry.com"
+HA_NEST_ENTITY = "climate.nest_thermostat"
+HA_CAR_CLIMATE_ENTITY = "climate.nicola_tesla_climate"
+HA_CAR_TEMP_ENTITY = "sensor.nicola_tesla_inside_temperature"
+HA_CAR_SEAT_ENTITY = "switch.nicola_tesla_heated_seat_driver"
+HA_CAR_WHEEL_ENTITY = "switch.nicola_tesla_heated_steering_wheel"
+COLD_THRESHOLD_C = "17"
+TARGET_HOUSE_TEMP_C = "19.5"
+
 # Configure these secrets using `wrangler secret put <NAME>`:
 #
 #   wrangler secret put CLIENT_API_TOKEN        # Shared Bearer token required from the Galaxy Watch app
-#   wrangler secret put HA_BASE_URL             # e.g. https://ha.example.com (no trailing slash)
 #   wrangler secret put HA_WEBHOOK_HOUSE        # Secret webhook ID for the house automation
 #   wrangler secret put HA_WEBHOOK_CAR          # Secret webhook ID for the car automation
 #   wrangler secret put HA_WEBHOOK_BOTH         # Secret webhook ID for the combined automation
+#
+# Recommended for end-to-end acknowledgement confirmation:
+#   wrangler secret put HA_LONG_LIVED_TOKEN     # Home Assistant Long-Lived Access Token (read /api/states)
 #
 # Optional (if Home Assistant is protected by Cloudflare Access):
 #   wrangler secret put CF_ACCESS_CLIENT_ID
