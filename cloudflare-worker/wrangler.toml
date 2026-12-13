@@ -10,11 +10,11 @@ enabled = true
 
 [vars]
 HA_BASE_URL = "https://homeassistant.leelodharry.com"
-HA_NEST_ENTITY = "climate.nest_thermostat"
+HA_NEST_ENTITY = "climate.living_room_boiler_thermostat"
 HA_CAR_CLIMATE_ENTITY = "climate.nicola_tesla_climate"
 HA_CAR_TEMP_ENTITY = "sensor.nicola_tesla_inside_temperature"
-HA_CAR_SEAT_ENTITY = "switch.nicola_tesla_heated_seat_driver"
-HA_CAR_WHEEL_ENTITY = "switch.nicola_tesla_heated_steering_wheel"
+HA_CAR_SEAT_ENTITY = "switch.nicola_tesla_auto_seat_climate_right"
+HA_CAR_WHEEL_ENTITY = "switch.nicola_tesla_auto_steering_wheel_heater"
 COLD_THRESHOLD_C = "17"
 TARGET_HOUSE_TEMP_C = "19.5"
 
@@ -28,9 +28,10 @@ TARGET_HOUSE_TEMP_C = "19.5"
 # Recommended for end-to-end acknowledgement confirmation:
 #   wrangler secret put HA_LONG_LIVED_TOKEN     # Home Assistant Long-Lived Access Token (read /api/states)
 #
-# Optional (if Home Assistant is protected by Cloudflare Access):
+# Optional (if Home Assistant is protected by Cloudflare Access or custom WAF header):
 #   wrangler secret put CF_ACCESS_CLIENT_ID
 #   wrangler secret put CF_ACCESS_CLIENT_SECRET
+#   HA_CUSTOM_HEADER_NAME / HA_CUSTOM_HEADER_VALUE
 #
 # Optional (for extra HMAC-SHA256 replay-protected signing from the watch app):
 #   wrangler secret put CLIENT_HMAC_SECRET

@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">Prewarm</string>
+    <string name="tile_label">Prewarm</string>
+    <string name="tile_description">Prewarm your car and house from your watch face</string>
 </resources>

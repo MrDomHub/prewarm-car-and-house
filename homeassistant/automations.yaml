@@ -5,12 +5,12 @@
 # Merge the entries below into your Home Assistant `automations.yaml`
 # (or paste each automation individually in the UI via YAML mode).
 #
-# Entity IDs (verify exact suffixes in Home Assistant -> Developer Tools -> States):
-#   - Boiler thermostat (Nest):          climate.nest_thermostat
+# Entity IDs:
+#   - Boiler thermostat (Nest):          climate.living_room_boiler_thermostat
 #   - Car climate (Nicola Tesla):        climate.nicola_tesla_climate
 #   - Car internal temp (Nicola Tesla):  sensor.nicola_tesla_inside_temperature
-#   - Heated driver's seat:              switch.nicola_tesla_heated_seat_driver
-#   - Heated steering wheel:             switch.nicola_tesla_heated_steering_wheel
+#   - Heated driver's seat (RHD auto):   switch.nicola_tesla_auto_seat_climate_right
+#   - Heated steering wheel (auto):      switch.nicola_tesla_auto_steering_wheel_heater
 #
 # Cold threshold: below 17°C (measured by the car's INTERNAL temperature sensor).
 #
@@ -40,13 +40,13 @@
   actions:
     - action: climate.set_temperature
       target:
-        entity_id: climate.nest_thermostat
+        entity_id: climate.living_room_boiler_thermostat
       data:
         temperature: 19.5
         hvac_mode: heat
     - wait_template: >-
-        {{ (state_attr('climate.nest_thermostat', 'temperature') | float(0) - 19.5) | abs < 0.25
-           and not is_state('climate.nest_thermostat', 'off') }}
+        {{ (state_attr('climate.living_room_boiler_thermostat', 'temperature') | float(0) - 19.5) | abs < 0.25
+           and not is_state('climate.living_room_boiler_thermostat', 'off') }}
       timeout: "00:00:45"
       continue_on_timeout: true
     - if:
@@ -100,14 +100,14 @@
         - action: switch.turn_on
           target:
             entity_id:
-              - switch.nicola_tesla_heated_seat_driver
-              - switch.nicola_tesla_heated_steering_wheel
+              - switch.nicola_tesla_auto_seat_climate_right
+              - switch.nicola_tesla_auto_steering_wheel_heater
     - wait_template: >-
         {% set climate_ok = states('climate.nicola_tesla_climate') not in ['off', 'unknown', 'unavailable'] %}
         {% if is_cold %}
           {{ climate_ok
-             and states('switch.nicola_tesla_heated_seat_driver') not in ['off', 'unknown', 'unavailable']
-             and states('switch.nicola_tesla_heated_steering_wheel') not in ['off', 'unknown', 'unavailable'] }}
+             and states('switch.nicola_tesla_auto_seat_climate_right') not in ['off', 'unknown', 'unavailable']
+             and states('switch.nicola_tesla_auto_steering_wheel_heater') not in ['off', 'unknown', 'unavailable'] }}
         {% else %}
           {{ climate_ok }}
         {% endif %}

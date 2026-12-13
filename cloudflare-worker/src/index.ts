@@ -14,6 +14,8 @@ export interface Env {
   TARGET_HOUSE_TEMP_C?: string;
   CF_ACCESS_CLIENT_ID?: string;
   CF_ACCESS_CLIENT_SECRET?: string;
+  HA_CUSTOM_HEADER_NAME?: string;
+  HA_CUSTOM_HEADER_VALUE?: string;
   CLIENT_HMAC_SECRET?: string;
 }
 
@@ -155,6 +157,9 @@ function buildHaHeaders(env: Env, includeAuthToken: boolean): Record<string, str
     headers["CF-Access-Client-Id"] = env.CF_ACCESS_CLIENT_ID;
     headers["CF-Access-Client-Secret"] = env.CF_ACCESS_CLIENT_SECRET;
   }
+  if (env.HA_CUSTOM_HEADER_NAME && env.HA_CUSTOM_HEADER_VALUE) {
+    headers[env.HA_CUSTOM_HEADER_NAME] = env.HA_CUSTOM_HEADER_VALUE;
+  }
   return headers;
 }
 
@@ -192,7 +197,7 @@ async function checkHouseConfirmed(
   baseUrl: string,
   env: Env
 ): Promise<TargetConfirmation> {
-  const nestEntity = env.HA_NEST_ENTITY ?? "climate.nest_thermostat";
+  const nestEntity = env.HA_NEST_ENTITY ?? "climate.living_room_boiler_thermostat";
   const targetTemp = Number(env.TARGET_HOUSE_TEMP_C ?? "19.5");
   const state = await fetchHaState(baseUrl, env, nestEntity);
 
@@ -217,8 +222,8 @@ async function checkCarConfirmed(
   isCold: boolean
 ): Promise<TargetConfirmation> {
   const climateEntity = env.HA_CAR_CLIMATE_ENTITY ?? "climate.nicola_tesla_climate";
-  const seatEntity = env.HA_CAR_SEAT_ENTITY ?? "switch.nicola_tesla_heated_seat_driver";
-  const wheelEntity = env.HA_CAR_WHEEL_ENTITY ?? "switch.nicola_tesla_heated_steering_wheel";
+  const seatEntity = env.HA_CAR_SEAT_ENTITY ?? "switch.nicola_tesla_auto_seat_climate_right";
+  const wheelEntity = env.HA_CAR_WHEEL_ENTITY ?? "switch.nicola_tesla_auto_steering_wheel_heater";
 
   const [climateState, seatState, wheelState] = await Promise.all([
     fetchHaState(baseUrl, env, climateEntity),
